@@ -50,3 +50,13 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify live GitHub Pages URL
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          curl --fail --location --retry 10 --retry-delay 6 --retry-all-errors \
+            --max-time 30 \
+            "$PAGE_URL" \
+            --output /tmp/deployed-site.html
+          test -s /tmp/deployed-site.html
